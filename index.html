@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--LEIRE-V 2--><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>LEIRE APRENDE</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:"Comic Sans MS","Baloo 2",system-ui,sans-serif;background:#fff6fb;color:#4a2b5a;max-width:480px;margin:auto;min-height:100vh}
+header{background:linear-gradient(135deg,#ff8fc8,#a78bfa);color:#fff;padding:18px 16px 22px;border-radius:0 0 28px 28px;text-align:center}
+header h1{margin:0;font-size:30px}header p{margin:4px 0 0;font-size:20px}
+.stars{display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:18px}
+.stars span{background:#ffffff33;border-radius:20px;padding:4px 12px}
+main{padding:16px}
+.big{width:100%;border:0;border-radius:26px;padding:20px;font-size:26px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff6fa8,#ff9a4d);box-shadow:0 6px 0 #d9507f;margin-bottom:18px;font-family:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sub{border:0;border-radius:24px;padding:18px 6px;color:#fff;font-size:19px;font-weight:700;box-shadow:0 5px 0 #0003;font-family:inherit}
+.sub i{display:block;font-style:normal;font-size:52px;margin-bottom:4px}
+.q{background:#fff;border-radius:26px;padding:18px;text-align:center;box-shadow:0 4px 14px #a78bfa44}
+.q .pic{font-size:64px;line-height:1.2;min-height:76px;word-break:break-all}
+.q .txt{font-size:26px;font-weight:700;margin:6px 0}
+.spk{border:0;background:#ffe27a;border-radius:50%;width:64px;height:64px;font-size:32px;margin:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.opt{border:4px solid #e6d8ff;background:#fff;border-radius:24px;padding:14px 4px;font-size:46px;font-family:inherit;min-height:104px;padding:14px 0}
+.opt.t{font-size:30px;font-weight:700}
+.opt.ok{background:#b8f5c4;border-color:#34c759}.opt.no{background:#ffd0d0;border-color:#ff5c5c}
+.bar{height:16px;background:#eadcff;border-radius:10px;margin:0 0 14px;overflow:hidden}.bar b{display:block;height:100%;background:#ff6fa8;transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.back{border:0;background:#ede4ff;border-radius:18px;padding:10px 16px;font-size:20px;font-family:inherit}
+.msg{font-size:30px;font-weight:700;text-align:center;min-height:42px;margin-top:12px}
+.end{text-align:center}.end .pic{font-size:70px}.end h2{font-size:32px;margin:8px}
+.bigstars{font-size:46px;margin:10px}
+.sticker{font-size:46px;display:inline-block;margin:6px}
+.pz{width:100%;padding:12px;border-radius:14px;border:2px solid #ddd;font-size:18px}
+</style></head><body>
+<header><h1>🦄 ¡Hola Leire!</h1><p id="hello">¡Vamos a jugar y aprender!</p>
+<div class="stars"><span id="st">⭐ 0</span><span id="rc">🔥 0 días</span></div></header>
+<main id="app"></main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var R=function(a){return a[Math.floor(Math.random()*a.length)]};
+var shuf=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+var S=JSON.parse(localStorage.getItem('leire')||'{"stars":0,"streak":0,"last":"","done":{},"stick":[]}');
+function save(){localStorage.setItem('leire',JSON.stringify(S))}
+function say(t,l){try{if(window.AndroidTTS){AndroidTTS.speak(t,l||'es-ES');return}speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l||'es-ES';u.rate=.8;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+// ---- datos
+var W=[['🐱','gato','G'],['🐶','perro','P'],['☀️','sol','S'],['🌙','luna','L'],['🏠','casa','C'],['🍎','manzana','M'],['🐟','pez','P'],['🌳','árbol','A'],['🚗','coche','C'],['🍌','plátano','P'],['🐴','caballo','C'],['🦆','pato','P'],['🍕','pizza','P'],['⚽','pelota','P'],['🐭','ratón','R'],['🌹','rosa','R'],['🐻','oso','O'],['🥚','huevo','H'],['🍇','uvas','U'],['⭐','estrella','E'],['🐘','elefante','E'],['🍦','helado','H'],['🦋','mariposa','M'],['🐢','tortuga','T'],['🚂','tren','T']];
+var LET='ABCDEFGHILMNOPRSTUV'.split('');
+var COL=[['rojo','🔴','red'],['azul','🔵','blue'],['verde','🟢','green'],['amarillo','🟡','yellow'],['naranja','🟠','orange'],['morado','🟣','purple']];
+var SH=[['círculo','⭕'],['cuadrado','🟦'],['triángulo','🔺'],['estrella','⭐'],['corazón','❤️'],['rombo','🔷']];
+var AN=[['gato','🐱','miau'],['perro','🐶','guau'],['vaca','🐮','muuu'],['pato','🦆','cuac'],['cerdito','🐷','oink'],['león','🦁','roaar'],['oveja','🐑','beee'],['gallo','🐔','quiquiriquí']];
+var MAR=['🐟','🐙','🐬','🦀','🐳'],TIERRA=['🐶','🐱','🐴','🐮','🐘','🐑'],AIRE=['🦅','🦋','🐦','🦉','🐝'];
+var EN=[['cat','🐱'],['dog','🐶'],['apple','🍎'],['sun','☀️'],['fish','🐟'],['house','🏠'],['car','🚗'],['ball','⚽'],['book','📖'],['milk','🥛']];
+var EM=[['¡Se le cae el helado!','😢','triste'],['¡Es su cumpleaños y hay tarta!','😀','contenta'],['Le quitan su juguete sin pedir permiso.','😠','enfadada'],['Oye un trueno muy fuerte.','😨','con miedo'],['Hace una sorpresa a su amiga.','🥰','cariñosa']];
+var INS=[['🎸','guitarra'],['🥁','tambor'],['🎹','piano'],['🎺','trompeta'],['🎻','violín']];
+var NOIN=['🚗','🍎','👟','🏠','⚽'];
+function mk(txt,say_,pic,opts,ans,lang,isT){return {t:txt,s:say_||txt,p:pic||'',o:opts,a:ans,l:lang,tt:isT}}
+function place(correct,wrongs){var o=shuf([correct].concat(wrongs));return [o,o.indexOf(correct)]}
+function pickN(a,n,not){var r=[];shuf(a).forEach(function(x){if(r.length<n&&x!==not&&r.indexOf(x)<0)r.push(x)});return r}
+var G={
+mates:function(){var k=R([0,1,2,3]);
+ if(k==0){var n=1+Math.floor(Math.random()*9),e=R(['🍎','⭐','🐟','🎈','🚗','🌸']);var pl=place(String(n),pickN(['1','2','3','4','5','6','7','8','9','10'],2,String(n)));return mk('¿Cuántos hay?','¿Cuántos hay? Cuéntalos con el dedo.',new Array(n+1).join(e),pl[0],pl[1],0,1)}
+ if(k==1){var n=1+Math.floor(Math.random()*8);var pl=place(String(n+1),[String(n+2),String(n>1?n-1:n+3)]);return mk('¿Qué número va después del '+n+'?','',  '🔢 '+n+' ➜ ❓',pl[0],pl[1],0,1)}
+ if(k==2){var a=1+Math.floor(Math.random()*5),b=1+Math.floor(Math.random()*4);var e=R(['🍪','🍓','🎈','🐥']);var pl=place(String(a+b),pickN(['2','3','4','5','6','7','8','9'],2,String(a+b)));return mk(a+' y '+b+' juntos, ¿cuántos son?','Si tengo '+a+' y me dan '+b+' más, ¿cuántos tengo?',new Array(a+1).join(e)+' ➕ '+new Array(b+1).join(e),pl[0],pl[1],0,1)}
+ var a=1+Math.floor(Math.random()*9),b=a;while(b==a)b=1+Math.floor(Math.random()*9);var big=Math.random()<.5;var c=big?Math.max(a,b):Math.min(a,b);var pl=place(String(c),[String(c==a?b:a)]);return mk(big?'¿Cuál número es MÁS grande?':'¿Cuál número es MÁS pequeño?','',  '',pl[0],pl[1],0,1)},
+letras:function(){var k=R([0,1,2]);
+ if(k==0){var w=R(W);var pl=place(w[2],pickN(LET,2,w[2]));return mk('¿Con qué letra empieza '+w[1]+'?','¿Con qué letra empieza '+w[1]+'?',w[0],pl[0],pl[1],0,1)}
+ if(k==1){var v=R('AEIOU'.split(''));var pl=place(v,pickN('AEIOU'.split(''),2,v));return mk('Toca la vocal '+v,'Toca la vocal '+v,'🔤',pl[0],pl[1],0,1)}
+ var w=R(W),x=R(W);while(x[2]==w[2])x=R(W);var y=R(W);while(y[2]==w[2]||y==x)y=R(W);var pl=place(w[0],[x[0],y[0]]);return mk('¿Cuál empieza por la letra '+w[2]+'?','¿Cuál empieza por la letra '+w[2]+'?','🔤 '+w[2],pl[0],pl[1],0,0)},
+colores:function(){if(Math.random()<.5){var c=R(COL);var pl=place(c[1],pickN(COL.map(function(x){return x[1]}),2,c[1]));return mk('Toca el color '+c[0],'',  '🎨',pl[0],pl[1],0,0)}
+ var s=R(SH);var pl=place(s[1],pickN(SH.map(function(x){return x[1]}),2,s[1]));return mk('Toca el '+s[0],'Toca la figura: '+s[0],'🔷',pl[0],pl[1],0,0)},
+animales:function(){var k=R([0,1]);if(k==0){var a=R(AN);var pl=place(a[1],pickN(AN.map(function(x){return x[1]}),2,a[1]));return mk('¿Quién hace «'+a[2]+'»?','¿Quién hace '+a[2]+'?','🔊',pl[0],pl[1],0,0)}
+ var z=R([['mar',MAR,TIERRA.concat(AIRE)],['aire',AIRE,TIERRA.concat(MAR)],['tierra',TIERRA,MAR.concat(AIRE)]]);var c=R(z[1]);var pl=place(c,pickN(z[2],2));return mk('¿Cuál vive en el '+(z[0]=='tierra'?'campo':z[0])+'?','¿Cuál vive en el '+(z[0]=='tierra'?'campo':z[0])+'?','',pl[0],pl[1],0,0)},
+ingles:function(){var c=R(EN),pl;if(Math.random()<.5){pl=place(c[1],pickN(EN.map(function(x){return x[1]}),2,c[1]));return mk(c[0],c[0],'🔊 '+c[0],pl[0],pl[1],'en-US',0)}
+ var k=R(COL);pl=place(k[1],pickN(COL.map(function(x){return x[1]}),2,k[1]));return mk(k[2],k[2],'🔊 '+k[2],pl[0],pl[1],'en-US',0)},
+emociones:function(){if(Math.random()<.7){var e=R(EM);var pl=place(e[1],pickN(['😢','😀','😠','😨','🥰','😴'],2,e[1]));return mk(e[0]+' ¿Cómo se siente?','',  '',pl[0],pl[1],0,0)}
+ var q=R([['Un amigo se ha caído. ¿Qué haces?','Le ayudo 🤝','Me río 😝','Me voy 🚶'],['Quiero un juguete de mi hermano. ¿Qué digo?','Por favor 🙏','Dámelo ya 😡','Lo cojo 🤏'],['Me dan un regalo. ¿Qué digo?','Gracias 💝','Nada 😶','No me gusta 👎']]);var pl=place(q[1],[q[2],q[3]]);return mk(q[0],'',  '🤗',pl[0],pl[1],0,1)},
+musica:function(){var i=R(INS);var pl=place(i[0],pickN(INS.map(function(x){return x[0]}),2,i[0]));if(Math.random()<.6)return mk('¿Cuál es la '+i[1]+'?','¿Cuál es '+(i[1]=='tambor'||i[1]=='piano'||i[1]=='violín'?'el ':'la ')+i[1]+'?','🎵',pl[0],pl[1],0,0);
+ var n=R(NOIN);var ins=R(INS)[0];var pl2=place(ins,pickN(NOIN,2));return mk('¿Cuál es un instrumento musical?','','🎶',pl2[0],pl2[1],0,0)},
+logica:function(){var k=R([0,1]);if(k==0){var a=R(['🔴','🔵','🟢','🟡']),b=R(['🟣','🟠','⭐','❤️']);var pl=place(a,[b,'🔺']);return mk('¿Qué sigue?','¿Qué sigue en la fila?',a+b+a+b+a+' ❓',pl[0],pl[1],0,0)}
+ var x=R(['🍎','🐶','🚗','⚽','🌸']),y=R(['🍌','🐱','🚲','🎈','🌳']);var row=shuf([x,x,x,y]);var pl=place(y,[x,'⬜']);return mk('¿Cuál es diferente?','¿Cuál es el diferente?',row.join(' '),pl[0],pl[1],0,0)}
+,cuerpo:function(){var k=R([0,1]);if(k==0){var b=R([['los ojos','👀','ver'],['las orejas','👂','oír'],['la nariz','👃','oler'],['la boca','👄','comer'],['las manos','✋','tocar']]);var pl=place(b[1],pickN(['👀','👂','👃','👄','✋'],2,b[1]));return mk('¿Con qué parte del cuerpo puedes '+b[2]+'?','¿Con qué parte del cuerpo puedes '+b[2]+'?','🧍',pl[0],pl[1],0,0)}
+ var r=R([['Después de comer, ¿qué hago?','🪥','🛏️','🚗'],['Antes de comer, ¿qué hago?','🧼','🛏️','🏃'],['Es de noche y tengo sueño. ¿Qué hago?','🛏️','⚽','🚿'],['Hace frío. ¿Qué me pongo?','🧥','🩳','🕶️']]);var pl=place(r[1],[r[2],r[3]]);return mk(r[0],'','🧒',pl[0],pl[1],0,0)},
+entorno:function(){var k=R([0,1]);if(k==0){var e=R([['llueve','🌧️'],['hace sol','☀️'],['nieva','❄️'],['hace viento','💨']]);var pl=place(e[1],pickN(['🌧️','☀️','❄️','💨'],2,e[1]));return mk('¿Qué tiempo hace cuando '+e[0]+'?','¿Cuál es el dibujo de cuando '+e[0]+'?','🌍',pl[0],pl[1],0,0)}
+ var x=R([['¿Cuál es de noche?','🌙','☀️'],['¿Cuál es de día?','☀️','🌙'],['¿Qué se usa en invierno?','⛄','🏖️'],['¿Qué se usa en verano?','🏖️','⛄']]);var pl=place(x[1],[x[2],'🌈']);return mk(x[0],'','🌍',pl[0],pl[1],0,0)}};
+var SUBS=[['mates','🔢','Números','#ff8a4d'],['letras','🔤','Letras','#ff5c8a'],['colores','🎨','Colores y formas','#8b5cf6'],['animales','🐮','Animales','#34c759'],['ingles','🇬🇧','Inglés','#3b82f6'],['emociones','🥰','Emociones','#f59e0b'],['musica','🎵','Música','#ec4899'],['logica','🧩','Lógica','#14b8a6'],['cuerpo','🧒','Mi cuerpo y rutinas','#ef4444'],['entorno','🌍','Mi entorno','#0ea5e9']];
+var STICK=['🦄','🌈','🐱','🌸','🎀','🐰','🦋','🍭','👑','🐥','🍓','🎈'];
+// ---- pantallas
+function today(){return new Date().toISOString().slice(0,10)}
+function head(){$('st').textContent='⭐ '+S.stars;$('rc').textContent='🔥 '+S.streak+' día'+(S.streak==1?'':'s')}
+function home(){head();var h='<button class="big" onclick="play(\'mix\',5)">⭐ ¡Jugar hoy!</button><div class="grid">';
+ SUBS.forEach(function(s){h+='<button class="sub" style="background:'+s[3]+'" onclick="play(\''+s[0]+'\',5)"><i>'+s[1]+'</i>'+s[2]+'</button>'});
+ h+='<button class="sub" style="background:#d946ef;grid-column:1/3" onclick="nameGame()"><i>✏️</i>Trazar mi nombre: LEIRE</button><button class="sub" style="background:#64748b;grid-column:1/3" onclick="tIdx=5;TL=[\'A\',\'E\',\'I\',\'O\',\'U\',\'M\',\'S\',\'L\',\'P\',\'T\'];trace()"><i>🔤</i>Trazar vocales y letras</button></div><p style="text-align:center;margin-top:22px"><button class="back" onclick="stick()">🎁 Mis pegatinas ('+S.stick.length+')</button> <button class="back" onclick="parents()">👨‍👩‍👧 Papás</button></p>';$('app').innerHTML=h}
+var cur;
+function play(sub,n){cur={sub:sub,n:n,i:0,ok:0,fail:0};ask()}
+function ask(){var sub=cur.sub=='mix'?R(SUBS)[0]:cur.sub;cur.sub0=sub;var q=G[sub]();cur.q=q;cur.lock=0;
+ var h='<div class="top"><button class="back" onclick="home()">⬅ Salir</button><b style="font-size:20px">'+(cur.i+1)+' / '+cur.n+'</b></div><div class="bar"><b style="width:'+(cur.i/cur.n*100)+'%"></b></div><div class="q"><div class="pic">'+q.p+'</div><div class="txt">'+q.t+'</div><button class="spk" onclick="say(cur.q.s,cur.q.l)">🔊</button></div><div class="opts">';
+ q.o.forEach(function(o,i){h+='<button class="opt'+(q.tt?' t':'')+'" onclick="pick('+i+',this)">'+o+'</button>'});
+ h+='</div><div class="msg" id="msg"></div>';$('app').innerHTML=h;setTimeout(function(){say(q.s,q.l)},300)}
+function pick(i,b){if(cur.lock)return;var q=cur.q;if(i==q.a){cur.lock=1;b.className+=' ok';cur.ok++;$('msg').textContent=R(['¡Muy bien! 🎉','¡Genial! 🌟','¡Lo has hecho! 👏','¡Súper! 🦄']);say('¡Muy bien!');S.stars++;head();setTimeout(next,1300)}
+ else{b.className+=' no';cur.fail++;$('msg').textContent='Ups, prueba otra vez 💪';say('Prueba otra vez')}}
+function next(){cur.i++;if(cur.i>=cur.n)end();else ask()}
+function end(){var st=cur.ok>=cur.n-0?3:cur.ok>=cur.n-1?3:2;st=cur.fail==0?3:cur.fail<=2?2:1;var s=today();
+ if(S.last!=s){var y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last==y?S.streak+1:1;S.last=s}
+ S.done[s]=(S.done[s]||0)+1;var ns='';if(S.done[s]==1||st==3){var p=R(STICK);if(S.stick.indexOf(p)<0){S.stick.push(p);ns='<p>¡Pegatina nueva! <span class="sticker">'+p+'</span></p>'}}
+ save();head();say('¡Terminaste! ¡Eres una campeona!');
+ $('app').innerHTML='<div class="end q"><div class="pic">🏆</div><h2>¡Muy bien, Leire!</h2><div class="bigstars">'+new Array(st+1).join('⭐')+'</div><p style="font-size:22px">Has acertado '+cur.n+' a la primera o con ayuda 💖</p>'+ns+'</div><button class="big" style="margin-top:18px" onclick="play(\''+cur.sub+'\','+cur.n+')">🔁 Otra vez</button><button class="back" style="width:100%;font-size:24px" onclick="home()">🏠 Inicio</button>'}
+function stick(){var h='<div class="top"><button class="back" onclick="home()">⬅ Volver</button></div><div class="q"><h2>🎁 Mis pegatinas</h2>';
+ STICK.forEach(function(p){h+='<span class="sticker" style="'+(S.stick.indexOf(p)<0?'filter:grayscale(1);opacity:.25':'')+'">'+p+'</span>'});$('app').innerHTML=h+'</div>'}
+function parents(){var d=Object.keys(S.done).sort().slice(-7).reverse();var h='<div class="top"><button class="back" onclick="home()">⬅ Volver</button></div><div class="q" style="text-align:left"><h2>👨‍👩‍👧 Zona de papás</h2><p>Estrellas: <b>'+S.stars+'</b> · Racha: <b>'+S.streak+'</b> días</p><p>Juegos completados (últimos días):</p>';
+ d.forEach(function(x){h+='<p>'+x+': <b>'+S.done[x]+'</b></p>'});if(!d.length)h+='<p>Aún no hay juegos.</p>';
+ h+='<p style="font-size:15px">Contenido versión 2. Se actualiza solo con internet.</p><p style="font-size:15px">Todas las preguntas se leen en voz alta. Si no oye la voz, revisa en el móvil: Ajustes ▸ Texto a voz.</p></div>';$('app').innerHTML=h}
+var TL=['L','E','I','R','E','A','O','U','M','S'],tIdx=0,tOK=0;
+function trace(){var L=TL[tIdx%TL.length];var h='<div class="top"><button class="back" onclick="home()">⬅ Salir</button><b style="font-size:20px">✏️ '+(tIdx%5+1)+' / 5</b></div><div class="q"><div class="txt">Sigue la letra con el dedo: <b style="font-size:40px;color:#ff5c8a">'+L+'</b></div><canvas id="cv" width="320" height="320" style="touch-action:none;background:#fffdf3;border-radius:22px;border:4px dashed #e6d8ff;width:100%;max-width:320px"></canvas><div class="msg" id="msg"></div><p><button class="back" onclick="trace0()">🧽 Borrar</button> <button class="big" style="width:auto;display:inline-block;padding:12px 22px;font-size:22px;margin:0" onclick="tcheck()">✅ ¡Listo!</button></p></div>';
+ $('app').innerHTML=h;cur={lock:0};say('Sigue la letra '+L+' con el dedo');var c=$('cv'),x=c.getContext('2d');
+ var m=document.createElement('canvas');m.width=m.height=320;var mx=m.getContext('2d');mx.font='bold 270px Arial,sans-serif';mx.textAlign='center';mx.textBaseline='middle';mx.fillText(L,160,170);
+ var d=document.createElement('canvas');d.width=d.height=320;var dx=d.getContext('2d');dx.lineWidth=34;dx.lineCap='round';dx.lineJoin='round';dx.strokeStyle='#000';
+ window.TT={L:L,c:c,x:x,m:m,mx:mx,d:d,dx:dx,dn:0};trace0(1);
+ function pos(e){var r=c.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return [(t.clientX-r.left)*320/r.width,(t.clientY-r.top)*320/r.height]}
+ var last=null;function st(e){e.preventDefault();last=pos(e);TT.dn=1;seg(last,last)}function mv(e){if(!last)return;e.preventDefault();var p=pos(e);seg(last,p);last=p}function en(){last=null}
+ function seg(a,b){x.strokeStyle='#ff5c8a';x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();dx.beginPath();dx.moveTo(a[0],a[1]);dx.lineTo(b[0],b[1]);dx.stroke()}
+ c.addEventListener('touchstart',st,{passive:false});c.addEventListener('touchmove',mv,{passive:false});c.addEventListener('touchend',en);c.addEventListener('mousedown',st);c.addEventListener('mousemove',mv);window.addEventListener('mouseup',en)}
+function trace0(first){var T=TT;T.x.clearRect(0,0,320,320);T.dx.clearRect(0,0,320,320);T.x.save();T.x.globalAlpha=.25;T.x.font='bold 270px Arial,sans-serif';T.x.textAlign='center';T.x.textBaseline='middle';T.x.fillStyle='#8b5cf6';T.x.fillText(T.L,160,170);T.x.restore();T.x.strokeStyle='#8b5cf6';T.x.lineWidth=2;T.x.setLineDash([6,6]);T.x.font='bold 270px Arial,sans-serif';T.x.textAlign='center';T.x.textBaseline='middle';T.x.strokeText(T.L,160,170);T.x.setLineDash([]);if(!first)$('msg').textContent=''}
+function tcheck(){var T=TT,mk=T.mx.getImageData(0,0,320,320).data,dd=T.dx.getImageData(0,0,320,320).data,tot=0,hit=0,ink=0,out=0;for(var i=3;i<mk.length;i+=4){var m=mk[i]>128,d=dd[i]>128;if(m){tot++;if(d)hit++}else if(d)out++;if(d)ink++}
+ var cov=hit/tot,over=out/Math.max(ink,1);if(cov>.5&&over<.6){S.stars+=2;S.done[today()]=(S.done[today()]||0)+0;tOK++;$('msg').textContent='¡Qué bien lo has trazado! 🌟';say('¡Qué bien!');head();save();setTimeout(function(){tIdx++;if(tIdx%5==0){S.stars+=3;S.done[today()]=(S.done[today()]||0)+1;save();end2()}else trace()},1400)}
+ else{$('msg').textContent='Casi: sigue la letra gris, ¡otra vez! 💪';say('Casi. Sigue la letra gris');}}
+function end2(){head();$('app').innerHTML='<div class="end q"><div class="pic">🏆</div><h2>¡Muy bien, Leire!</h2><div class="bigstars">⭐⭐⭐</div></div><button class="big" style="margin-top:18px" onclick="trace()">✏️ Más letras</button><button class="back" style="width:100%;font-size:24px" onclick="home()">🏠 Inicio</button>'}
+function nameGame(){tIdx=0;TL=['L','E','I','R','E'];trace()}
+home();
+</script></body></html>
